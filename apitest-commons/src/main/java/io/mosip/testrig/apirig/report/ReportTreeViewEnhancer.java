@@ -119,10 +119,10 @@ public final class ReportTreeViewEnhancer {
                     + "if(q)q.addEventListener('input',apply);"
                     + "apply();})();</script>";
 
-    private static final String REPORT_UX_MARKER = "report-ux-v4";
+    private static final String REPORT_UX_MARKER = "report-ux-v5";
 
     private static final String[] REPORT_UX_LEGACY_MARKERS = {
-        "/*report-ux-v1*/", "/*report-ux-v2*/", "/*report-ux-v3*/"
+        "/*report-ux-v1*/", "/*report-ux-v2*/", "/*report-ux-v3*/", "/*report-ux-v4*/"
     };
 
     // Scenario bodies are stored gzip+base64 (or JSON text in older reports) in
@@ -191,7 +191,11 @@ public final class ReportTreeViewEnhancer {
                     + "h3.addEventListener('click',function(e){"
                     + "if(e.target.closest&&e.target.closest('a,button'))return;"
                     + "var b=card.querySelector('.scenario-fold-body');"
-                    + "window.reportOpenScenario(card,!!(b&&b.hidden));});});"
+                    + "var opening=!!(b&&b.hidden);"
+                    + "var hid=h3.id?('#'+h3.id):(location.hash||'');"
+                    + "if(!opening){history.back();return;}"
+                    + "if(window.reportPushOpen){window.reportPushOpen(hid);return;}"
+                    + "window.reportOpenScenario(card,true);});});"
                     + "linkifyDeps(document.querySelector('.report-main'));})();</script>";
 
 
@@ -203,7 +207,7 @@ public final class ReportTreeViewEnhancer {
     // placeholder height and stops short.
     // Step anchors (mN-sK) live inside deferred scenario bodies, so a step link opens its
     // scenario card (by the mN prefix) before looking the anchor up.
-    private static final String REPORT_MAIN_SCROLL_MARKER = "cv-scroll-v5";
+    private static final String REPORT_MAIN_SCROLL_MARKER = "cv-scroll-v11";
 
     private static final String REPORT_NAV_UX_MARKER = "report-nav-ux-v1";
 
@@ -401,16 +405,15 @@ public final class ReportTreeViewEnhancer {
                     + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);"
                     + "else init();})();</script>";
 
-    private static final String REPORT_SCROLL_TOP_MARKER = "report-scroll-top-v3";
+    private static final String REPORT_SCROLL_TOP_MARKER = "report-scroll-top-v4";
 
     private static final String[] REPORT_SCROLL_TOP_LEGACY_MARKERS = {
-        "report-scroll-top-v2", "report-scroll-top-v1"
+        "report-scroll-top-v3", "report-scroll-top-v2", "report-scroll-top-v1"
     };
 
     /**
-     * Floating corner control + browser Back trap: when the user has scrolled down the
-     * report, the first Back (or the FAB click) scrolls to top and stays on the report
-     * instead of leaving the page.
+     * Floating corner control that scrolls the report to the top. Browser Back and Forward
+     * stay with in-report navigation, so this control does not push a history entry.
      */
     private static final String REPORT_SCROLL_TOP_STYLE =
             "<style>/*" + REPORT_SCROLL_TOP_MARKER + "*/"
@@ -432,7 +435,7 @@ public final class ReportTreeViewEnhancer {
 
     private static final String REPORT_SCROLL_TOP_SCRIPT =
             "<script>(function(){/*" + REPORT_SCROLL_TOP_MARKER + "*/"
-                    + "var trapOn=false,goingTop=false,btn;"
+                    + "var btn;"
                     + "function scrollParent(){var m=document.querySelector('.report-main');"
                     + "if(m&&m.scrollHeight>m.clientHeight+5)return m;"
                     + "return document.scrollingElement||document.documentElement;}"
@@ -440,21 +443,17 @@ public final class ReportTreeViewEnhancer {
                     + "if(p===document.scrollingElement||p===document.documentElement||p===document.body)"
                     + "return window.scrollY||document.documentElement.scrollTop||0;"
                     + "return p.scrollTop;}"
-                    + "function armTrap(){if(trapOn||goingTop)return;trapOn=true;"
-                    + "try{history.pushState({reportScrollTop:1},'',location.href);}catch(e){}}"
                     + "function goTop(e){if(e){e.preventDefault();e.stopPropagation();}"
-                    + "goingTop=true;trapOn=false;"
                     + "var p=scrollParent();"
                     + "if(p===document.scrollingElement||p===document.documentElement||p===document.body)"
                     + "window.scrollTo({top:0,behavior:'smooth'});"
                     + "else if(p.scrollTo)p.scrollTo({top:0,behavior:'smooth'});else p.scrollTop=0;"
                     + "if(btn){btn.classList.remove('is-visible');btn.disabled=true;"
                     + "btn.setAttribute('aria-hidden','true');}"
-                    + "setTimeout(function(){goingTop=false;sync();},500);}"
-                    + "function sync(){if(!btn||goingTop)return;var on=y()>120;"
+                    + "setTimeout(sync,500);}"
+                    + "function sync(){if(!btn)return;var on=y()>120;"
                     + "btn.classList.toggle('is-visible',on);btn.disabled=!on;"
-                    + "btn.setAttribute('aria-hidden',on?'false':'true');if(on)armTrap();}"
-                    + "function onPop(){trapOn=false;if(y()>40)goTop();else sync();}"
+                    + "btn.setAttribute('aria-hidden',on?'false':'true');}"
                     + "function init(){btn=document.getElementById('report-scroll-top');"
                     + "if(!btn){btn=document.createElement('button');btn.type='button';btn.id='report-scroll-top';"
                     + "btn.className='report-scroll-top';document.body.appendChild(btn);}"
@@ -465,7 +464,6 @@ public final class ReportTreeViewEnhancer {
                     + "if(main)main.addEventListener('scroll',sync,{passive:true});"
                     + "window.addEventListener('scroll',sync,{passive:true});"
                     + "window.addEventListener('resize',sync);"
-                    + "window.addEventListener('popstate',onPop);"
                     + "sync();}"
                     + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);"
                     + "else init();})();</script>";
@@ -481,24 +479,69 @@ public final class ReportTreeViewEnhancer {
                     + "var body=card.querySelector('.scenario-fold-body');"
                     + "if(body){body.hidden=false;card.classList.add('is-open');}return Promise.resolve();}"
                     + "function openFold(el){var card=el.closest&&el.closest('.scenario-detail-card');if(card)openCard(card);}"
-                    + "function s(el){if(!el)return;openFold(el);reveal(el);void el.offsetHeight;"
-                    + "el.scrollIntoView({behavior:'auto',block:'start'});"
-                    + "requestAnimationFrame(function(){el.scrollIntoView({behavior:'auto',block:'start'})})}"
-                    + "function h(hash){if(!hash||hash.charAt(0)!=='#')return;var id=hash.slice(1);"
-                    + "var el=document.getElementById(id);if(el){s(el);return;}"
-                    + "var c=cardFor(id);if(c)openCard(c).then(function(){s(document.getElementById(id));});}"
-                    + "function navClick(e){var a=e.target.closest&&e.target.closest('a[href^=\"#\"]');"
-                    + "if(!a||!a.closest('.report-sidebar'))return;"
-                    + "var id=a.getAttribute('href');if(!id||id==='#')return;"
-                    + "e.preventDefault();h(id);try{history.replaceState(null,'',id)}catch(x){}}"
+                    + "function closeOpen(){document.querySelectorAll('.report-main .scenario-detail-card.is-open').forEach(function(card){"
+                    + "if(window.reportOpenScenario)window.reportOpenScenario(card,false);"
+                    + "else{var body=card.querySelector('.scenario-fold-body');if(body)body.hidden=true;card.classList.remove('is-open');}})}"
+                    + "function scrollMain(el){return new Promise(function(resolve){if(!el){resolve();return;}"
+                    + "var card=el.closest&&el.closest('.scenario-detail-card')||el;reveal(card);"
+                    + "var main=document.querySelector('.report-main');if(main)main.style.overflowAnchor='none';"
+                    + "function place(){if(!main||!main.contains(card)){card.scrollIntoView({behavior:'auto',block:'start'});return;}"
+                    + "var top=card.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop;"
+                    + "main.scrollTop=top<0?0:top;}"
+                    + "place();requestAnimationFrame(function(){place();requestAnimationFrame(function(){place();"
+                    + "setTimeout(function(){place();resolve();},60);});});});}"
+                    + "function s(el,doOpen){if(!el)return Promise.resolve();"
+                    + "if(!doOpen)return scrollMain(el);"
+                    + "var card=el.closest&&el.closest('.scenario-detail-card');"
+                    + "var p=card?openCard(card):Promise.resolve();"
+                    + "return p.then(function(){return scrollMain(el);});}"
+                    + "function h(hash,explicit){if(!hash||hash.charAt(0)!=='#')return Promise.resolve();var id=hash.slice(1);"
+                    + "var open=explicit===true||(explicit!==false&&id.indexOf('-')>=0);"
+                    + "var el=document.getElementById(id);if(el)return s(el,open);"
+                    + "var c=cardFor(id);if(!c)return Promise.resolve();"
+                    + "var p=open?openCard(c):Promise.resolve();"
+                    + "return p.then(function(){return s(document.getElementById(id)||c,false);});}"
+                    + "function scrolls(){var main=document.querySelector('.report-main');"
+                    + "var side=document.querySelector('.report-sidebar');"
+                    + "return {mainScroll:main?main.scrollTop:0,sideScroll:side?side.scrollTop:0};}"
+                    + "function restoreScroll(st){if(!st)return;var main=document.querySelector('.report-main');"
+                    + "var side=document.querySelector('.report-sidebar');"
+                    + "if(main&&typeof st.mainScroll==='number')main.scrollTop=st.mainScroll;"
+                    + "if(side&&typeof st.sideScroll==='number')side.scrollTop=st.sideScroll;}"
+                    + "function rememberHere(){var cur=history.state||{};var sc=scrolls();"
+                    + "try{history.replaceState({reportNav:1,reportHash:cur.reportHash||location.hash,reportMode:cur.reportMode||'goto',"
+                    + "mainScroll:sc.mainScroll,sideScroll:sc.sideScroll},'',location.href);}catch(x){}}"
+                    + "function pushNav(hash,mode){var sc=scrolls();"
+                    + "try{history.pushState({reportNav:1,reportHash:hash,reportMode:mode,mainScroll:sc.mainScroll,sideScroll:sc.sideScroll},'',hash);}catch(x){}}"
+                    + "function finish(hash,mode){var sc=scrolls();"
+                    + "try{history.replaceState({reportNav:1,reportHash:hash,reportMode:mode,mainScroll:sc.mainScroll,sideScroll:sc.sideScroll},'',hash);}catch(x){}}"
+                    + "function applyNav(st){st=st||{};var hash=st.reportHash||location.hash;"
+                    + "if(st.reportMode==='open'&&hash){closeOpen();Promise.resolve(h(hash,true)).then(function(){restoreScroll(st);});return;}"
+                    + "closeOpen();"
+                    + "if(typeof st.mainScroll==='number'){restoreScroll(st);return;}"
+                    + "if(hash)h(hash,false);}"
+                    + "window.reportPushOpen=function(hash){rememberHere();pushNav(hash,'open');"
+                    + "Promise.resolve(h(hash,true)).then(function(){finish(hash,'open');});};"
+                    + "function go(id){var key=id.slice(1);var mode=(/^m\\d+$/.test(key)||key.indexOf('-')>=0)?'open':'goto';"
+                    + "rememberHere();closeOpen();pushNav(id,mode);"
+                    + "Promise.resolve(h(id,mode==='open'?true:false)).then(function(){finish(id,mode);});}"
+                    + "function navClick(e){var side=e.target.closest&&e.target.closest('.report-sidebar');if(!side)return;"
+                    + "var a=e.target.closest('a[href^=\"#\"]');"
+                    + "if(!a){var node=e.target.closest('.tree-scenario-node');"
+                    + "if(node)a=node.querySelector('a.tree-link--scenario');}"
+                    + "if(!a)return;var id=a.getAttribute('href');if(!id||id==='#')return;"
+                    + "e.preventDefault();go(id);}"
                     + "function mainClick(e){var a=e.target.closest&&e.target.closest('a[href^=\"#\"]');"
                     + "if(!a||!a.closest('.report-main'))return;"
                     + "var id=a.getAttribute('href');if(!id||id==='#')return;"
                     + "var el=document.getElementById(id.slice(1));"
                     + "if(el?!el.closest('.report-main'):!cardFor(id.slice(1)))return;"
-                    + "e.preventDefault();h(id)}"
+                    + "e.preventDefault();go(id);}"
+                    + "function onPop(){applyNav(history.state||{reportHash:location.hash,reportMode:'goto'});}"
                     + "function init(){document.querySelector('.report-sidebar')?.addEventListener('click',navClick);"
                     + "document.querySelector('.report-main')?.addEventListener('click',mainClick);"
+                    + "window.addEventListener('popstate',onPop);"
+                    + "try{if(!history.state||!history.state.reportNav)history.replaceState({reportNav:1,reportHash:location.hash||'#report-exec-summary',reportMode:'goto',mainScroll:0,sideScroll:0},'',location.href);}catch(e){}"
                     + "h(location.hash||'#report-exec-summary');"
                     + "if(!document.getElementById('report-exec-summary'))h('#summary')}"
                     + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);"
