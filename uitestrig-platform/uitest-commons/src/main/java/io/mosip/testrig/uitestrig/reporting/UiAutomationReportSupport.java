@@ -1,10 +1,18 @@
 package io.mosip.testrig.uitestrig.reporting;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 import org.testng.ITestResult;
 import org.testng.Reporter;
@@ -24,6 +32,37 @@ public final class UiAutomationReportSupport {
      * {@code screenshotFileName} is only the file name, resolved as {@code ../snapshot/}.
      */
     public static void logStep(int stepNumber, String name, String description, String screenshotFileName) {
+        String src = null;
+        if (screenshotFileName != null && !screenshotFileName.isBlank()) {
+            String file = screenshotFileName.replace('\\', '/');
+            int slash = file.lastIndexOf('/');
+            if (slash >= 0) {
+                file = file.substring(slash + 1);
+            }
+            src = "../snapshot/" + file;
+        }
+        writeStep(stepNumber, name, description, src);
+    }
+
+    /**
+     * Same as {@link #logStep(int, String, String, String)} but embeds the screenshot bytes,
+     * so the single HTML file still shows images after it is uploaded on its own (MinIO, S3).
+     */
+    public static void logStep(int stepNumber, String name, String description, Path screenshot) {
+        String src = null;
+        if (screenshot != null && Files.isRegularFile(screenshot)) {
+            try {
+                String file = screenshot.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+                String mime = file.endsWith(".png") ? "image/png" : "image/jpeg";
+                src = "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(screenshot));
+            } catch (IOException ignored) {
+                // The step is still logged without its image.
+            }
+        }
+        writeStep(stepNumber, name, description, src);
+    }
+
+    private static void writeStep(int stepNumber, String name, String description, String imageSrc) {
         Reporter.setEscapeHtml(false);
         StringBuilder card = new StringBuilder();
         card.append("<div class='step-capture-card'><div class='step-capture-banner'>STEP ")
@@ -33,13 +72,8 @@ public final class UiAutomationReportSupport {
                 .append("<span class='step-capture-value'>").append(escape(name)).append("</span></p>")
                 .append("<p class='step-capture-line'><span class='step-capture-label'>Step description</span>: ")
                 .append("<span class='step-capture-value'>").append(escape(description)).append("</span></p>");
-        if (screenshotFileName != null && !screenshotFileName.isBlank()) {
-            String file = screenshotFileName.replace('\\', '/');
-            int slash = file.lastIndexOf('/');
-            if (slash >= 0) {
-                file = file.substring(slash + 1);
-            }
-            card.append("<p class='step-capture-line'><img src='../snapshot/").append(escape(file))
+        if (imageSrc != null) {
+            card.append("<p class='step-capture-line'><img src='").append(escape(imageSrc))
                     .append("' alt='screenshot' style='max-width:920px;width:100%;height:auto;border:1px solid #cbd5e1;border-radius:8px'/></p>");
         }
         card.append("</div></div>");
@@ -94,6 +128,7 @@ public final class UiAutomationReportSupport {
                 "Scenario skipped because the feature is not supported.");
         html = replaceSquares(html);
         html = removeSummary(html);
+        html = nameScenarios(html);
         if (!html.contains(".status-sq{")) {
             html = html.replace("</head>", STATUS_CSS + "</head>");
         }
@@ -108,6 +143,53 @@ public final class UiAutomationReportSupport {
                     ">" + formatDuration(suiteDurationMillis) + "</td></tr></table><section class=\"runtime-panel\"");
         }
         Files.writeString(reportFile, html, StandardCharsets.UTF_8);
+    }
+
+    private static final Pattern SCENARIO_FOLD = Pattern.compile(
+            "(<h3 id=\"m\\d+\" class=\"scenario-anchor\">)(.*?)(</h3><div class=\"scenario-fold-body\" hidden></div>"
+                    + "<script type=\"application/gzip\" class=\"scenario-fold-src\">)([A-Za-z0-9+/=\\s]+)(</script>)",
+            Pattern.DOTALL);
+    private static final Pattern TESTCASE_NAME = Pattern.compile(
+            "<th>Testcase Name</th></tr><tr class=\"param stripe\"><td>(.*?)</td>", Pattern.DOTALL);
+
+    /**
+     * Without a TestCaseDTO parameter the commons heading is "UNKNOWN # UNKNOWN". Scenario bodies
+     * are gzip-packed by ReportTreeViewEnhancer, so they are unpacked, renamed, and packed again.
+     */
+    private static String nameScenarios(String html) {
+        Matcher matcher = SCENARIO_FOLD.matcher(html);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            String replacement = matcher.group(0);
+            try {
+                String body = gunzip(Base64.getMimeDecoder().decode(matcher.group(4)));
+                body = body.replace("</td><tr class=\"param\"><th>Class Name</th>",
+                        "</td></tr><tr class=\"param\"><th>Class Name</th>");
+                Matcher name = TESTCASE_NAME.matcher(body);
+                String title = name.find() ? name.group(1) : matcher.group(2);
+                replacement = matcher.group(1) + title + matcher.group(3)
+                        + Base64.getEncoder().encodeToString(gzip(body)) + matcher.group(5);
+            } catch (IOException | IllegalArgumentException ignored) {
+                // Keep the commons scenario body as written.
+            }
+            matcher.appendReplacement(out, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(out);
+        return out.toString();
+    }
+
+    private static String gunzip(byte[] packed) throws IOException {
+        try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(packed))) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static byte[] gzip(String text) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (GZIPOutputStream out = new GZIPOutputStream(bytes)) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+        }
+        return bytes.toByteArray();
     }
 
     private static String removeSummary(String html) {
