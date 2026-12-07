@@ -1319,23 +1319,22 @@
     margin-bottom: 0 !important;
   }
   .report-main table:has(td.num > a[href^="#t"]) {
-    table-layout: auto !important;
-    width: max-content !important;
-    min-width: 100%;
+    table-layout: fixed !important;
+    width: 100% !important;
+    min-width: 0;
   }
   .report-main table:has(td.num > a[href^="#t"]) th:nth-child(1),
   .report-main table:has(td.num > a[href^="#t"]) td:nth-child(1) {
     position: sticky;
     left: 0;
     z-index: 3;
-    min-width: 220px;
-    max-width: 420px;
-    width: auto !important;
-    white-space: nowrap !important;
+    width: 30% !important;
+    min-width: 0;
+    max-width: none;
+    white-space: normal !important;
     word-break: normal !important;
-    overflow-wrap: normal !important;
+    overflow-wrap: anywhere !important;
     overflow: hidden;
-    text-overflow: ellipsis;
     background: rgba(18, 24, 38, 0.98) !important;
     box-shadow: 6px 0 12px rgba(0, 0, 0, 0.18);
   }
@@ -1345,45 +1344,36 @@
   }
   .report-main table:has(td.num > a[href^="#t"]) tr > th:nth-child(n+2):not([colspan]),
   .report-main table:has(td.num > a[href^="#t"]) tr > td:nth-child(n+2):not([colspan]) {
-    padding-left: 10px;
-    padding-right: 10px;
-    min-width: 5.5rem;
-  }
-  .report-main table:has(td.num > a[href^="#t"]) th:nth-child(n+2) {
-    white-space: nowrap !important;
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+    padding-left: 4px;
+    padding-right: 4px;
+    white-space: normal !important;
     word-break: normal !important;
     overflow-wrap: normal !important;
-    overflow: visible;
+    overflow: hidden;
+    text-align: center;
     line-height: 1.25;
   }
-  .report-main table:has(td.num > a[href^="#t"]) td:nth-child(n+2) {
+  .report-main table:has(td.num > a[href^="#t"]) tr > td:nth-child(n+2):not([colspan]) {
     white-space: nowrap !important;
-    overflow-wrap: normal !important;
-    word-break: normal !important;
-    text-align: center;
-  }
-  .report-main table:has(td.num > a[href^="#t"]) th[class*="count-"],
-  .report-main table:has(td.num > a[href^="#t"]) td[class*="count-"],
-  .report-main table:has(td.num > a[href^="#t"]) th:nth-child(8),
-  .report-main table:has(td.num > a[href^="#t"]) td:nth-child(8) {
-    width: auto !important;
-    min-width: 5.75rem;
-    white-space: nowrap !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-    overflow: visible;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px !important;
   }
   .report-suite-scroll--exec > table.report-exec-table {
-    table-layout: auto !important;
-    width: max-content !important;
-    min-width: 100%;
+    table-layout: fixed !important;
+    width: 100% !important;
+    min-width: 0;
   }
   .report-main table.report-exec-table tr.exec-stats-header-row th,
   .report-main table.report-exec-table tr.exec-stats-data-row td {
-    white-space: nowrap !important;
+    white-space: normal !important;
     word-break: normal !important;
     overflow-wrap: normal !important;
-    min-width: 6.5rem;
+    min-width: 0;
+    padding-left: 4px;
+    padding-right: 4px;
   }
   .report-jump-fail {
     position: fixed;
