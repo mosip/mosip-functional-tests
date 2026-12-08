@@ -17,18 +17,13 @@
      <id>allow-snapshots</id>
         <activation><activeByDefault>true</activeByDefault></activation>
      <repositories>
+       <!-- Maven Central snapshots (OSSRH at oss.sonatype.org was retired in 2025).
+            Resolves -SNAPSHOT builds such as apitest-commons and uitest-commons. -->
        <repository>
          <id>snapshots-repo</id>
-         <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+         <url>https://central.sonatype.com/repository/maven-snapshots/</url>
          <releases><enabled>false</enabled></releases>
          <snapshots><enabled>true</enabled></snapshots>
-       </repository>
-
-        <repository>
-         <id>releases-repo</id>
-         <url>https://oss.sonatype.org/service/local/staging/deploy/maven2</url>
-         <releases><enabled>false</enabled></releases>
-         <snapshots><enabled>false</enabled></snapshots>
        </repository>
 	   <repository>
         <id>danubetech-maven-public</id>

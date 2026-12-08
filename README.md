@@ -40,8 +40,22 @@ To use this repository, ensure you have:
     <dependency>
       <groupId>io.mosip.testrig.apitest.commons</groupId>
       <artifactId>apitest-commons</artifactId>
-      <version>1.8.0-SNAPSHOT</version>
+      <version>1.8.0</version>
     </dependency>
+    ```
+
+---
+
+## Versioning and Release
+
+`apitest-commons` and `uitestrig-platform` live in this one repository but are **versioned and released independently**:
+
+| Component | Release version | Git tag | Follows |
+|---|---|---|---|
+| `apitest-commons` | `1.8.0` | `v1.8.0` | the MOSIP platform release train |
+| `uitestrig-platform` (`uitest-commons`, `uitest-browserstack`, `uitest-ai`) | `1.0.0` | `uitestrig-platform-v1.0.0` | its own [semantic version](https://semver.org/) |
+
+POMs on every branch always carry `-SNAPSHOT` versions. DevOps sets the release version during release activity. The step-by-step checklist, release order and CI behaviour are in [docs/release-process.md](docs/release-process.md).
 
 ---
 

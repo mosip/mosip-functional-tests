@@ -13,6 +13,15 @@ on:
         required: false
         default: 'Triggered for Updates'
         type: string
+      component:
+        description: 'Component to build and publish (apitest-commons and uitestrig-platform are versioned and released independently)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - apitest-commons
+          - uitestrig-platform
   push:
     branches:
       - '!release-branch'
@@ -25,8 +34,14 @@ on:
 permissions:
   contents: read
 
+# Component selection
+# - push / pull_request: both components build.
+# - workflow_dispatch: the 'component' input chooses one or both.
+# - release: both components build. Nothing is published on release events.
+
 jobs:
   build-maven-apitest-commons:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.component != 'uitestrig-platform' }}
     uses: mosip/kattu/.github/workflows/maven-build.yml@master-java21
     with:
       SERVICE_LOCATION: ./apitest-commons
@@ -69,6 +84,7 @@ jobs:
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
 
   build-maven-uitestrig-platform:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.component != 'apitest-commons' }}
     uses: mosip/kattu/.github/workflows/maven-build.yml@master-java21
     with:
       SERVICE_LOCATION: ./uitestrig-platform

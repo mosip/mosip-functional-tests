@@ -51,10 +51,29 @@ install needs `-Dgpg.skip=true`. A real GPG key is only required for an actual `
 <dependency>
   <groupId>io.mosip.testrig.uitestrig</groupId>
   <artifactId>uitest-commons</artifactId>
-  <version>1.0.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
+
+`uitest-browserstack` and `uitest-ai` use the same `groupId` and version.
+
+---
+
+## Versioning
+
+`uitestrig-platform` has its own [semantic version](https://semver.org/), separate from
+`apitest-commons` and the MOSIP release train. All four artifacts (the parent POM and the three
+modules) are always released together with the same version, tagged `uitestrig-platform-v<version>`.
+Bump the patch version for fixes, the minor version for backward-compatible additions and the
+major version for breaking changes.
+
+| uitestrig-platform | apitest-commons |
+|---|---|
+| 1.0.x | 1.8.x |
+
+The `apitest-commons` version used is the `apitest.commons.version` property in [pom.xml](pom.xml).
+See [../docs/release-process.md](../docs/release-process.md) for the release steps.
 
 ---
 
