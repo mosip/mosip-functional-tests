@@ -51,7 +51,7 @@ install needs `-Dgpg.skip=true`. A real GPG key is only required for an actual `
 <dependency>
   <groupId>io.mosip.testrig.uitestrig</groupId>
   <artifactId>uitest-commons</artifactId>
-  <version>1.0.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
