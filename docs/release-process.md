@@ -76,6 +76,12 @@ mvn versions:set-property -Dproperty=apitest.commons.version -DnewVersion=1.8.0 
 
 Either component can be patched on the release branch without releasing the other.
 
+## Local builds
+
+Copy the repository's [`settings.xml`](../settings.xml) into `~/.m2`. Its default profile adds the
+Maven Central snapshots repository, so `-SNAPSHOT` builds of `apitest-commons` and `uitest-commons`
+resolve in projects that consume them.
+
 ## CI behaviour (`.github/workflows/apitest-push-trigger.yml`)
 
 | Trigger | apitest-commons jobs | uitestrig-platform jobs |
