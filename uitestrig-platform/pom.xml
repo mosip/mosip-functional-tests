@@ -71,9 +71,6 @@
         <extentreports.cucumber.adapter.version>1.14.0</extentreports.cucumber.adapter.version>
         <slf4j.version>2.0.9</slf4j.version>
         <logback.version>1.4.14</logback.version>
-        <!-- Tracks the apitest-commons version on the same branch. DevOps changes it to the
-             release version (e.g. 1.8.0) together with this pom's own <version> at release time;
-             the enforcer rule below fails a release build that still points at a SNAPSHOT. -->
         <apitest.commons.version>1.8.0-SNAPSHOT</apitest.commons.version>
 
         <!-- Plugin versions -->
@@ -87,8 +84,6 @@
         <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
     </properties>
 
-    <!-- This build does not inherit the repository root pom, so it declares the Central
-         snapshots repository itself: needed to resolve apitest-commons *-SNAPSHOT builds. -->
     <repositories>
         <repository>
             <id>ossrh-central</id>
@@ -175,7 +170,6 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Maven Central rejects a release without -sources and -javadoc jars. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
