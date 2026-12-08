@@ -90,8 +90,7 @@ resolve in projects that consume them.
 | manual run, `component = all` (default) | run | run |
 | manual run, `component = apitest-commons` | run | skipped |
 | manual run, `component = uitestrig-platform` | skipped | run |
-| GitHub release, tag `uitestrig-platform-v*` | skipped | run |
-| GitHub release, any other tag (e.g. `v1.8.0`) | run | skipped |
+| GitHub release | run (build and Sonar only) | run (build and Sonar only) |
 
 Publishing to Central happens in the `publish_to_nexus*` jobs, which run on push and manual runs
 (not on pull requests, `master` or release events). **After a component's release version is on
