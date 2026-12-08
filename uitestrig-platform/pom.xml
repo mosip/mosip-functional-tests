@@ -71,7 +71,10 @@
         <extentreports.cucumber.adapter.version>1.14.0</extentreports.cucumber.adapter.version>
         <slf4j.version>2.0.9</slf4j.version>
         <logback.version>1.4.14</logback.version>
-        <apitest.commons.version>1.7.0</apitest.commons.version>
+        <!-- Tracks the apitest-commons version on the same branch. DevOps changes it to the
+             release version (e.g. 1.8.0) together with this pom's own <version> at release time;
+             the enforcer rule below fails a release build that still points at a SNAPSHOT. -->
+        <apitest.commons.version>1.8.0-SNAPSHOT</apitest.commons.version>
 
         <!-- Plugin versions -->
         <maven.compiler.plugin.version>3.12.1</maven.compiler.plugin.version>
@@ -79,7 +82,33 @@
         <maven.jar.plugin.version>3.3.0</maven.jar.plugin.version>
         <git.commit.id.plugin.version>3.0.1</git.commit.id.plugin.version>
         <central.publishing.maven.plugin.version>0.8.0</central.publishing.maven.plugin.version>
+        <maven.source.plugin.version>3.3.1</maven.source.plugin.version>
+        <maven.javadoc.plugin.version>3.6.3</maven.javadoc.plugin.version>
+        <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
     </properties>
+
+    <!-- This build does not inherit the repository root pom, so it declares the Central
+         snapshots repository itself: needed to resolve apitest-commons *-SNAPSHOT builds. -->
+    <repositories>
+        <repository>
+            <id>ossrh-central</id>
+            <name>MavenCentralRepository</name>
+            <url>https://central.sonatype.com/repository/maven-snapshots</url>
+            <layout>default</layout>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+        <repository>
+            <id>central</id>
+            <name>MavenCentral</name>
+            <layout>default</layout>
+            <url>https://repo1.maven.org/maven2</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
 
     <!--
         Modules are listed in dependency order.
@@ -125,6 +154,54 @@
              phases) for every child module's `mvn deploy`, same as apitest-commons. Skip with
              -Dgpg.skip=true for a plain local install (see this pom's own description). -->
         <plugins>
+            <!-- Release guard: once <version> is a release (no -SNAPSHOT), the build fails if any
+                 dependency (e.g. apitest-commons) or plugin is still a SNAPSHOT. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${maven.enforcer.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>enforce-release-dependencies</id>
+                        <goals><goal>enforce</goal></goals>
+                        <configuration>
+                            <rules>
+                                <requireReleaseDeps>
+                                    <onlyWhenRelease>true</onlyWhenRelease>
+                                    <message>A release build must not depend on SNAPSHOT artifacts (check apitest.commons.version).</message>
+                                </requireReleaseDeps>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Maven Central rejects a release without -sources and -javadoc jars. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>${maven.source.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals><goal>jar-no-fork</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${maven.javadoc.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>attach-javadocs</id>
+                        <goals><goal>jar</goal></goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <doclint>none</doclint>
+                    <failOnError>false</failOnError>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-gpg-plugin</artifactId>
