@@ -431,7 +431,7 @@ modules:
   pms:
     enabled: false
     image:
-      repository: mosipdev/apitest-pms
+      repository: mosipqa/apitest-pms
       tag: develop
       pullPolicy: Always
   resident:
