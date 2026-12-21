@@ -49,6 +49,70 @@ modules:
       repository: mosipqa/uitest-web
       tag: develop
       pullPolicy: Always
+  ## Registration Client UI automation (registration-client: registration/registration-test).
+  ## Off here: registration-client deploy/registration-uitestrig installs it as its own release,
+  ## registration-ui. To run it in this release instead, set enabled: true and create secret
+  ## registration-ui-secrets (key setup.admin.password, the globaladmin password).
+  - name: registration-ui
+    enabled: false
+    image:
+      registry: docker.io
+      repository: mosipqa/registration-test
+      tag: develop
+      pullPolicy: Always
+    ## The image starts its own entrypoint (no kubectl in it): no command; args selects the
+    ## mode: all (default), setup, initial or test.
+    command: []
+    args: ["all"]
+    ## Machine name the run registers and logs in with: at most 32 characters (client audit
+    ## columns), and fixed so every run reuses one machine.
+    hostname: registration-ui
+    ## JDK_JAVA_OPTIONS stays empty; the entrypoint passes JAVA_OPTS to the client.
+    javaOpts: ""
+    resources:
+      requests:
+        cpu: 1000m
+        memory: 3500Mi
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+    extraEnvVars:
+      - name: HEADLESS
+        value: "true"
+      - name: JAVA_OPTS
+        value: "-Xms512m -Xmx2048m"
+      ## Mock MDS device-provider partner ID, at most 36 characters.
+      - name: setup.mds.partnerId
+        value: "regclient_device_registration_ui"
+      ## Hosts from the global configmap. Keys with a dot are written into the suite's
+      ## config.properties by its entrypoint.
+      - name: API_INTERNAL_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: global
+            key: mosip-api-internal-host
+      - name: IAM_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: global
+            key: mosip-iam-external-host
+      - name: POSTGRES_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: global
+            key: mosip-postgres-host
+      - name: mosip.hostname
+        value: "$(API_INTERNAL_HOST)"
+      - name: setup.admin.baseUrl
+        value: "https://$(API_INTERNAL_HOST)"
+      - name: setup.keycloak.url
+        value: "https://$(IAM_HOST)/auth"
+      - name: regprc.db.url
+        value: "jdbc:postgresql://$(POSTGRES_HOST):5432/mosip_regprc"
+      - name: regprc.db.user
+        value: "postgres"
+    optionalEnvVarsSecret:
+      - registration-ui-secrets
 
 crontime: "0 3 * * *"    ## run cronjob every day at 3 AM (time hr: 0-23 )
 
