@@ -67,7 +67,7 @@ spec:
                 {{- if hasKey $module "javaOpts" }}
                 {{- $javaOpts = $module.javaOpts }}
                 {{- end }}
-                value: "{{ $javaOpts }}"
+                value: {{ $javaOpts | default "" | quote }}
               - name: modules
                 value: "{{ $module.name }}"
 
