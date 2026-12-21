@@ -101,6 +101,12 @@ modules:
           configMapKeyRef:
             name: global
             key: mosip-postgres-host
+      ## Postgres port: db-port of this release's db configmap (default '5432').
+      - name: POSTGRES_PORT
+        valueFrom:
+          configMapKeyRef:
+            name: db
+            key: db-port
       - name: mosip.hostname
         value: "$(API_INTERNAL_HOST)"
       - name: setup.admin.baseUrl
@@ -108,7 +114,7 @@ modules:
       - name: setup.keycloak.url
         value: "https://$(IAM_HOST)/auth"
       - name: regprc.db.url
-        value: "jdbc:postgresql://$(POSTGRES_HOST):5432/mosip_regprc"
+        value: "jdbc:postgresql://$(POSTGRES_HOST):$(POSTGRES_PORT)/mosip_regprc"
       - name: regprc.db.user
         value: "postgres"
     optionalEnvVarsSecret:
