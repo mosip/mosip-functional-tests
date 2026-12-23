@@ -27,6 +27,11 @@
         </license>
     </licenses>
 
+    <properties>
+        <!-- Must differ from the parent value, see uitestrig-platform/pom.xml -->
+        <sonar.exclusions>target/**</sonar.exclusions>
+    </properties>
+
     <dependencies>
 
         <!-- ============================================================ -->
