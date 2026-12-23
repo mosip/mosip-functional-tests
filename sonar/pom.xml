@@ -13,6 +13,11 @@
     <packaging>pom</packaging>
     <name>mosip-functional-tests</name>
 
+    <properties>
+        <!-- Version shown in SonarCloud. Keep it equal to the apitest-commons version. -->
+        <sonar.projectVersion>1.8.0-SNAPSHOT</sonar.projectVersion>
+    </properties>
+
     <modules>
         <module>../apitest-commons</module>
         <module>../uitestrig-platform</module>
