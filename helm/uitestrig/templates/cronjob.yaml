@@ -26,6 +26,9 @@ spec:
         spec:
           serviceAccountName: {{ template "uitestrig.serviceAccountName" $ }}
           restartPolicy: Never
+          {{- if $module.hostname }}
+          hostname: {{ $module.hostname }}
+          {{- end }}
           containers:
           - name: {{ $module.name }}
             image: {{ $module.image.registry }}/{{ $module.image.repository }}:{{ $module.image.tag }}
@@ -36,18 +39,35 @@ spec:
             {{- if $.Values.containerSecurityContext.enabled }}
             securityContext: {{- omit $.Values.containerSecurityContext "enabled" | toYaml | nindent 12 }}
             {{- end }}
-            {{- if $.Values.command }}
-            command: {{- include "common.tplvalues.render" (dict "value" $.Values.command "context" $ ) | nindent 12 }}
+            {{- /* A module may set its own command/args; an empty list keeps the image's entrypoint. */}}
+            {{- $command := $.Values.command }}
+            {{- if hasKey $module "command" }}
+            {{- $command = $module.command }}
             {{- end }}
-            {{- if $.Values.args }}
-            args: {{- include "common.tplvalues.render" (dict "value" $.Values.args "context" $ ) | nindent 12 }}
+            {{- $args := $.Values.args }}
+            {{- if hasKey $module "args" }}
+            {{- $args = $module.args }}
+            {{- end }}
+            {{- if $command }}
+            command: {{- include "common.tplvalues.render" (dict "value" $command "context" $ ) | nindent 12 }}
+            {{- end }}
+            {{- if $args }}
+            args: {{- include "common.tplvalues.render" (dict "value" $args "context" $ ) | nindent 12 }}
+            {{- end }}
+            {{- if $module.resources }}
+            resources: {{- toYaml $module.resources | nindent 14 }}
             {{- end }}
 
             env:
               - name: container_user
                 value: "{{ $.Values.containerSecurityContext.runAsUser }}"
               - name: JDK_JAVA_OPTIONS
-                value: "{{ $.Values.additionalResources.javaOpts }}"
+                {{- /* A module may set its own javaOpts; "" leaves JDK_JAVA_OPTIONS empty. */}}
+                {{- $javaOpts := $.Values.additionalResources.javaOpts }}
+                {{- if hasKey $module "javaOpts" }}
+                {{- $javaOpts = $module.javaOpts }}
+                {{- end }}
+                value: {{ $javaOpts | default "" | quote }}
               - name: modules
                 value: "{{ $module.name }}"
 
@@ -100,6 +120,15 @@ spec:
               {{- range $module.extraEnvVarsSecret }}
               - secretRef:
                   name: {{ . }}
+              {{- end }}
+              {{- end }}
+
+              {{- /* Module-wise optional Secrets (used when present) */}}
+              {{- if $module.optionalEnvVarsSecret }}
+              {{- range $module.optionalEnvVarsSecret }}
+              - secretRef:
+                  name: {{ . }}
+                  optional: true
               {{- end }}
               {{- end }}
 
