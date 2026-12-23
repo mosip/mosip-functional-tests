@@ -62,6 +62,11 @@
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
+        <!-- CI sets sonar.sources=. for every module, so the parent must not index its child modules.
+             Each child POM overrides this value: if this build is scanned on its own, an inherited
+             one would exclude the child's own files. -->
+        <sonar.exclusions>uitest-*/**,target/**</sonar.exclusions>
+
         <!-- Shared dependency versions -->
         <playwright.version>1.44.0</playwright.version>
         <cucumber.version>7.18.0</cucumber.version>

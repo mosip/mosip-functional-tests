@@ -21,6 +21,11 @@
         the BrowserStack CDP endpoint; marks session pass/fail; provides session video/public URLs.
         Add alongside uitest-commons; activate with browserstack.enabled=yes in uitest.properties.</description>
 
+    <properties>
+        <!-- Must differ from the parent value, see uitestrig-platform/pom.xml -->
+        <sonar.exclusions>target/**</sonar.exclusions>
+    </properties>
+
     <dependencies>
 
         <!-- uitest-commons — brings Playwright, Cucumber, SLF4J transitively -->

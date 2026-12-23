@@ -31,6 +31,7 @@ not be added to it, or the two would be forced onto one version.
 |---|---|---|---|
 | `apitest-commons/pom.xml` | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
 | `pom.xml` (repository root) | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
+| `sonar/pom.xml` | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
 
 The jar-with-dependencies name (`fileName`) is derived from `project.version`, so it needs no edit.
 
@@ -91,6 +92,11 @@ resolve in projects that consume them.
 | manual run, `component = apitest-commons` | run | skipped |
 | manual run, `component = uitestrig-platform` | skipped | run |
 | GitHub release | run (build and Sonar only) | run (build and Sonar only) |
+
+Sonar is the exception: a single `sonar_analysis` job scans both components into one SonarCloud
+project through `sonar/pom.xml`. It runs on every trigger except pull requests, whichever component is
+selected. `sonar/pom.xml` is never published. Its version is the one SonarCloud shows, and it
+follows the apitest-commons version.
 
 Publishing to Central happens in the `publish_to_nexus*` jobs, which run on push and manual runs
 (not on pull requests, `master` or release events). **After a component's release version is on
