@@ -31,7 +31,7 @@ not be added to it, or the two would be forced onto one version.
 |---|---|---|---|
 | `apitest-commons/pom.xml` | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
 | `pom.xml` (repository root) | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
-| `sonar/pom.xml` | `properties/sonar.projectVersion` | `1.8.0-SNAPSHOT` | `1.8.0` |
+| `sonar/pom.xml` | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
 
 The jar-with-dependencies name (`fileName`) is derived from `project.version`, so it needs no edit.
 
@@ -72,7 +72,7 @@ mvn versions:set-property -Dproperty=apitest.commons.version -DnewVersion=1.8.0 
       Maven Central. Consumers cannot resolve `uitest-commons` without the parent POM.
    4. Tag `uitestrig-platform-v1.0.0` and create the GitHub release.
 3. **Open the next development line** on the release branch: patch snapshots
-   (`1.8.1-SNAPSHOT`, `1.0.1-SNAPSHOT`, `apitest.commons.version` and `sonar.projectVersion` → `1.8.1-SNAPSHOT`). On `develop`, use
+   (`1.8.1-SNAPSHOT`, `1.0.1-SNAPSHOT`, `apitest.commons.version` → `1.8.1-SNAPSHOT`). On `develop`, use
    the next minor (`1.9.0-SNAPSHOT`, `1.1.0-SNAPSHOT`).
 
 Either component can be patched on the release branch without releasing the other.
@@ -95,8 +95,8 @@ resolve in projects that consume them.
 
 Sonar is the exception: a single `sonar_analysis` job scans both components into one SonarCloud
 project through `sonar/pom.xml`. It runs on every trigger except pull requests, whichever component is
-selected. `sonar/pom.xml` is never published, so its own `project/version` never changes. Its
-`sonar.projectVersion` is the version SonarCloud shows and follows the apitest-commons version.
+selected. `sonar/pom.xml` is never published. Its version is the one SonarCloud shows, and it
+follows the apitest-commons version.
 
 Publishing to Central happens in the `publish_to_nexus*` jobs, which run on push and manual runs
 (not on pull requests, `master` or release events). **After a component's release version is on

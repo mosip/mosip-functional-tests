@@ -9,14 +9,10 @@
 
     <groupId>io.mosip.testrig</groupId>
     <artifactId>mosip-functional-tests-sonar</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <!-- Shown in SonarCloud. Keep it equal to the apitest-commons version. -->
+    <version>1.8.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>mosip-functional-tests</name>
-
-    <properties>
-        <!-- Version shown in SonarCloud. Keep it equal to the apitest-commons version. -->
-        <sonar.projectVersion>1.8.0-SNAPSHOT</sonar.projectVersion>
-    </properties>
 
     <modules>
         <module>../apitest-commons</module>
