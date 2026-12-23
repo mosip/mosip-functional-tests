@@ -92,6 +92,10 @@ resolve in projects that consume them.
 | manual run, `component = uitestrig-platform` | skipped | run |
 | GitHub release | run (build and Sonar only) | run (build and Sonar only) |
 
+Sonar is the exception: a single `sonar_analysis` job scans both components into one SonarCloud
+project through `sonar/pom.xml`. It runs on every trigger except pull requests, whichever component is
+selected. `sonar/pom.xml` is never published and has no release version to update.
+
 Publishing to Central happens in the `publish_to_nexus*` jobs, which run on push and manual runs
 (not on pull requests, `master` or release events). **After a component's release version is on
 Central, a push to that branch would try to publish the same release version again and fail.**
