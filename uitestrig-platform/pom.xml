@@ -63,7 +63,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- CI sets sonar.sources=. for every module, so the parent must not index its child modules.
-             Each child POM overrides this value: an inherited one would exclude the child's own files. -->
+             Each child POM overrides this value: if this build is scanned on its own, an inherited
+             one would exclude the child's own files. -->
         <sonar.exclusions>uitest-*/**,target/**</sonar.exclusions>
 
         <!-- Shared dependency versions -->
