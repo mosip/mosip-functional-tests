@@ -22,6 +22,11 @@
         Supports Ollama (free/local), Claude, and OpenAI as pluggable providers.
         Add alongside uitest-commons; activate with ai.enabled=yes in uitest.properties.</description>
 
+    <properties>
+        <!-- Must differ from the parent value, see uitestrig-platform/pom.xml -->
+        <sonar.exclusions>target/**</sonar.exclusions>
+    </properties>
+
     <dependencies>
 
         <!-- uitest-commons — brings Playwright, Cucumber, SLF4J, Jackson transitively -->

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Used only by the CI Sonar job, so that one scan covers apitest-commons and uitestrig-platform
+     in a single SonarCloud project. It is never published, and neither component inherits from it:
+     they are still versioned and released separately. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.mosip.testrig</groupId>
+    <artifactId>mosip-functional-tests-sonar</artifactId>
+    <!-- Shown in SonarCloud. Keep it equal to the apitest-commons version. -->
+    <version>1.8.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>mosip-functional-tests</name>
+
+    <modules>
+        <module>../apitest-commons</module>
+        <module>../uitestrig-platform</module>
+    </modules>
+</project>
