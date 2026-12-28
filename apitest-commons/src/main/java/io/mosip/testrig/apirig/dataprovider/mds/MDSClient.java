@@ -124,7 +124,7 @@ public class MDSClient implements MDSClientInterface {
 			List<String> listbioexception) {
 		String mosipVersion = null;
 		try {
-			mosipVersion = "1.2.1-SNAPSHOT";
+			mosipVersion = "1.2.1";
 		} catch (Exception e) {
 
 		}

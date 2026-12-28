@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
  *
  * <h2>Activation</h2>
  * <ol>
- *   <li>Add {@code uitest-ai:1.0.0-SNAPSHOT} to your module's {@code pom.xml}.</li>
+ *   <li>Add {@code uitest-ai:1.0.0} to your module's {@code pom.xml}.</li>
  *   <li>Add {@code io.mosip.testrig.uitestrig.ai} to the Cucumber glue path.</li>
  *   <li>Set {@code ai.enabled=yes} and {@code ai.provider=ollama|claude|openai} in
  *       {@code uitest.properties} (or env vars).</li>
