@@ -15,8 +15,9 @@ not be added to it, or the two would be forced onto one version.
 
 ## Version rules
 
-- POMs on every branch carry **`-SNAPSHOT`** versions (`1.8.0-SNAPSHOT`, `1.0.0-SNAPSHOT`).
-  Developers never commit a release version. DevOps sets it during release activity.
+- POMs on every branch carry a **`-SNAPSHOT`** suffix. Developers never commit a release version.
+  DevOps removes the suffix during release activity.
+- Documentation always shows the actual release version (`1.8.0`, `1.0.0`), without the suffix.
 - Released versions are immutable on Maven Central. A fix needs a new version.
 - `uitestrig-platform`: patch for fixes, minor for backward-compatible additions, major for
   breaking changes. All four of its artifacts always share one version.
@@ -27,11 +28,11 @@ not be added to it, or the two would be forced onto one version.
 
 ### apitest-commons
 
-| File | Element | Snapshot | Release |
-|---|---|---|---|
-| `apitest-commons/pom.xml` | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
-| `pom.xml` (repository root) | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
-| `sonar/pom.xml` | `project/version` | `1.8.0-SNAPSHOT` | `1.8.0` |
+| File | Element | Release version |
+|---|---|---|
+| `apitest-commons/pom.xml` | `project/version` | `1.8.0` |
+| `pom.xml` (repository root) | `project/version` | `1.8.0` |
+| `sonar/pom.xml` | `project/version` | `1.8.0` |
 
 The jar-with-dependencies name (`fileName`) is derived from `project.version`, so it needs no edit.
 
@@ -39,13 +40,13 @@ The jar-with-dependencies name (`fileName`) is derived from `project.version`, s
 
 Every one of these must change together:
 
-| File | Element | Snapshot | Release |
-|---|---|---|---|
-| `uitestrig-platform/pom.xml` | `project/version` | `1.0.0-SNAPSHOT` | `1.0.0` |
-| `uitestrig-platform/pom.xml` | `properties/apitest.commons.version` | `1.8.0-SNAPSHOT` | `1.8.0` (the released apitest-commons) |
-| `uitestrig-platform/uitest-commons/pom.xml` | `parent/version` and `project/version` | `1.0.0-SNAPSHOT` | `1.0.0` |
-| `uitestrig-platform/uitest-browserstack/pom.xml` | `parent/version` and `project/version` | `1.0.0-SNAPSHOT` | `1.0.0` |
-| `uitestrig-platform/uitest-ai/pom.xml` | `parent/version` and `project/version` | `1.0.0-SNAPSHOT` | `1.0.0` |
+| File | Element | Release version |
+|---|---|---|
+| `uitestrig-platform/pom.xml` | `project/version` | `1.0.0` |
+| `uitestrig-platform/pom.xml` | `properties/apitest.commons.version` | `1.8.0` (the released apitest-commons) |
+| `uitestrig-platform/uitest-commons/pom.xml` | `parent/version` and `project/version` | `1.0.0` |
+| `uitestrig-platform/uitest-browserstack/pom.xml` | `parent/version` and `project/version` | `1.0.0` |
+| `uitestrig-platform/uitest-ai/pom.xml` | `parent/version` and `project/version` | `1.0.0` |
 
 The child POMs repeat their version on purpose: the shared `mosip/kattu` CI version check reads
 `project/version` without resolving inheritance. The simplest way to change all of them at once:
@@ -71,9 +72,9 @@ mvn versions:set-property -Dproperty=apitest.commons.version -DnewVersion=1.8.0 
    3. Confirm the parent POM **and** the three jars (each with `-sources` and `-javadoc` jars) are on
       Maven Central. Consumers cannot resolve `uitest-commons` without the parent POM.
    4. Tag `uitestrig-platform-v1.0.0` and create the GitHub release.
-3. **Open the next development line** on the release branch: patch snapshots
-   (`1.8.1-SNAPSHOT`, `1.0.1-SNAPSHOT`, `apitest.commons.version` → `1.8.1-SNAPSHOT`). On `develop`, use
-   the next minor (`1.9.0-SNAPSHOT`, `1.1.0-SNAPSHOT`).
+3. **Open the next development line**, with the `-SNAPSHOT` suffix added back in the POMs. On the
+   release branch, use the next patch (`1.8.1`, `1.0.1`, `apitest.commons.version` → `1.8.1`). On
+   `develop`, use the next minor (`1.9.0`, `1.1.0`).
 
 Either component can be patched on the release branch without releasing the other.
 
